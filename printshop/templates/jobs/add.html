@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add Print Job</h4>
+  <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form method="POST" id="jobForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+          <input type="text" name="customer_name" class="form-control" required list="customerList">
+          <datalist id="customerList"></datalist>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Date</label>
+          <input type="date" name="date" class="form-control" value="{{ today }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Service Type <span class="text-danger">*</span></label>
+          <select name="service_type" class="form-select" required>
+            <option value="Black & White Printing">Black & White Printing</option>
+            <option value="Color Printing">Color Printing</option>
+            <option value="Lamination">Lamination</option>
+            <option value="Spiral Binding">Spiral Binding</option>
+            <option value="Photocopy">Photocopy</option>
+            <option value="Custom Service">Custom Service</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Payment Status</label>
+          <select name="payment_status" class="form-select" id="paymentStatus">
+            <option value="Pending" selected>Pending</option>
+            <option value="Paid">Paid</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Pages <span class="text-danger">*</span></label>
+          <input type="number" name="pages" class="form-control" min="1" value="1" required id="pages">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Copies</label>
+          <input type="number" name="copies" class="form-control" min="1" value="1" id="copies">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Price Per Page ($)</label>
+          <input type="number" name="price_per_page" class="form-control" step="0.01" min="0" value="0.50" id="pricePerPage">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Total Amount ($)</label>
+          <input type="text" class="form-control" id="totalAmount" value="0.50" readonly>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Save Job</button>
+          <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Print Job #{{ job.id }}</h4>
+  <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form method="POST" id="jobForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Customer Name</label>
+          <input type="text" name="customer_name" class="form-control" value="{{ job.customer_name }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ job.phone or '' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Service Type</label>
+          <select name="service_type" class="form-select" required>
+            <option value="Black & White Printing" {% if job.service_type == 'Black & White Printing' %}selected{% endif %}>Black & White Printing</option>
+            <option value="Color Printing" {% if job.service_type == 'Color Printing' %}selected{% endif %}>Color Printing</option>
+            <option value="Lamination" {% if job.service_type == 'Lamination' %}selected{% endif %}>Lamination</option>
+            <option value="Spiral Binding" {% if job.service_type == 'Spiral Binding' %}selected{% endif %}>Spiral Binding</option>
+            <option value="Photocopy" {% if job.service_type == 'Photocopy' %}selected{% endif %}>Photocopy</option>
+            <option value="Custom Service" {% if job.service_type == 'Custom Service' %}selected{% endif %}>Custom Service</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Payment Status</label>
+          <select name="payment_status" class="form-select" id="paymentStatus">
+            <option value="Pending" {% if job.payment_status == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Paid" {% if job.payment_status == 'Paid' %}selected{% endif %}>Paid</option>
+          </select>
+        </div>
+        <div class="col-md-4"></div>
+        <div class="col-md-3">
+          <label class="form-label">Pages</label>
+          <input type="number" name="pages" class="form-control" min="1" value="{{ job.pages }}" required id="pages">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Copies</label>
+          <input type="number" name="copies" class="form-control" min="1" value="{{ job.copies }}" id="copies">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Price Per Page ($)</label>
+          <input type="number" name="price_per_page" class="form-control" step="0.01" min="0" value="{{ job.price_per_page }}" id="pricePerPage">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Total Amount ($)</label>
+          <input type="text" class="form-control" id="totalAmount" value="{{ "%.2f"|format(job.total_amount) }}" readonly>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="2">{{ job.notes or '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Update Job</button>
+          <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

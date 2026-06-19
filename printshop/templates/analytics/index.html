@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-graph-up me-2"></i>Revenue Analytics</h4>
+  <a href="{{ url_for('export.export_revenue') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download"></i> CSV</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-bottom py-3">
+        <h6 class="mb-0"><i class="bi bi-calendar-day me-2"></i>Daily Revenue (Last 30 Days)</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="dailyRevenueChart" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-bottom py-3">
+        <h6 class="mb-0"><i class="bi bi-calendar-month me-2"></i>Monthly Revenue</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="monthlyRevenueChart" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-bottom py-3">
+        <h6 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Service-wise Earnings</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="serviceChart" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-bottom py-3">
+        <h6 class="mb-0"><i class="bi bi-trophy me-2"></i>Top Customers</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Customer</th>
+                <th>Total Spent</th>
+                <th>Visits</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for customer in top_customers %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ customer.name }}</td>
+                <td>${{ "%.2f"|format(customer.total_spent) }}</td>
+                <td>{{ customer.visit_count }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-3">No customers yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body">
+        <small class="text-muted">Total Pages Printed</small>
+        <h3>{{ total_pages }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body">
+        <small class="text-muted">Paid Pages</small>
+        <h3>{{ paid_pages }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body">
+        <small class="text-muted">Services Offered</small>
+        <h3>{{ service_earnings|length }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dailyLabels = {{ daily_revenue | map(attribute='day') | list | tojson | safe }};
+const dailyData = {{ daily_revenue | map(attribute='amount') | list | tojson | safe }};
+const monthlyLabels = {{ monthly_revenue | map(attribute='month') | list | tojson | safe }};
+const monthlyData = {{ monthly_revenue | map(attribute='amount') | list | tojson | safe }};
+const serviceLabels = {{ service_earnings | map(attribute='name') | list | tojson | safe }};
+const serviceData = {{ service_earnings | map(attribute='amount') | list | tojson | safe }};
+</script>
+{% endblock %}

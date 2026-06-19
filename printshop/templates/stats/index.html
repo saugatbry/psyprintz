@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-counter me-2"></i>Daily Print Counter</h4>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm stat-card">
+      <div class="card-body text-center">
+        <small class="text-muted">Today's Pages</small>
+        <h3>{{ today_stats.total_pages if today_stats else 0 }}</h3>
+        <small class="text-muted">B&W: {{ today_stats.bw_pages if today_stats else 0 }} | Color: {{ today_stats.color_pages if today_stats else 0 }}</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm stat-card">
+      <div class="card-body text-center">
+        <small class="text-muted">This Month</small>
+        <h3>{{ month_total }}</h3>
+        <small class="text-muted">pages printed</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm stat-card">
+      <div class="card-body text-center">
+        <small class="text-muted">Total Records</small>
+        <h3>{{ all_stats|length }}</h3>
+        <small class="text-muted">days recorded</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-transparent border-bottom py-3">
+    <h6 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Record / Update Print Stats</h6>
+  </div>
+  <div class="card-body">
+    <form method="POST" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ today }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">B&W Pages</label>
+        <input type="number" name="bw_pages" class="form-control" min="0" value="0" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Color Pages</label>
+        <input type="number" name="color_pages" class="form-control" min="0" value="0" required>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-save me-2"></i>Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3">
+    <h6 class="mb-0"><i class="bi bi-table me-2"></i>Print History</h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>B&W Pages</th>
+            <th>Color Pages</th>
+            <th>Total Pages</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat in all_stats %}
+          <tr>
+            <td>{{ stat.date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ stat.bw_pages }}</td>
+            <td>{{ stat.color_pages }}</td>
+            <td><strong>{{ stat.total_pages }}</strong></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No stats recorded yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

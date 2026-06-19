@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Print Jobs</h4>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('export.export_jobs') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download"></i> CSV</a>
+    <a href="{{ url_for('jobs.add_job') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add Job</a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-2">
+      <div class="col-md-4">
+        <input type="text" name="search" class="form-control form-control-sm" placeholder="Search customer..." value="{{ search }}">
+      </div>
+      <div class="col-md-2">
+        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}">
+      </div>
+      <div class="col-md-2">
+        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}">
+      </div>
+      <div class="col-md-2">
+        <select name="payment_status" class="form-select form-select-sm">
+          <option value="">All Status</option>
+          <option value="Paid" {% if payment_status == 'Paid' %}selected{% endif %}>Paid</option>
+          <option value="Pending" {% if payment_status == 'Pending' %}selected{% endif %}>Pending</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Pages</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td>{{ job.id }}</td>
+            <td><strong>{{ job.customer_name }}</strong></td>
+            <td><small>{{ job.service_type[:20] }}</small></td>
+            <td>{{ job.pages * job.copies }}</td>
+            <td>${{ "%.2f"|format(job.total_amount) }}</td>
+            <td>
+              {% if job.payment_status == 'Paid' %}
+              <span class="badge bg-success">Paid</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">Pending</span>
+              {% endif %}
+            </td>
+            <td><small class="text-muted">{{ job.created_at.strftime('%Y-%m-%d') }}</small></td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('jobs.view_job', id=job.id) }}" class="btn btn-outline-info" title="View"><i class="bi bi-eye"></i></a>
+                <a href="{{ url_for('jobs.edit_job', id=job.id) }}" class="btn btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-outline-danger" title="Delete" data-bs-toggle="modal" data-bs-target="#confirmModal"
+                  data-message="Delete job for {{ job.customer_name }}?"
+                  data-action="{{ url_for('jobs.delete_job', id=job.id) }}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No print jobs found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer bg-transparent">
+    <nav>
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        {% for p in range(1, pagination.pages + 1) %}
+        <li class="page-item {% if p == pagination.page %}active{% endif %}">
+          <a class="page-link" href="{{ url_for('jobs.list_jobs', page=p, search=search, date_from=date_from, date_to=date_to, payment_status=payment_status) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
